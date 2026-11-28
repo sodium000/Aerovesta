@@ -1,0 +1,6 @@
+{
+  "name": "AeroVista Travels",
+  "description": "Full-service travel agency in Dhaka offering international air ticketing, visa processing, curated holiday packages, hotel reservations, and corporate travel management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
