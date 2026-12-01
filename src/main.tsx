@@ -2,6 +2,8 @@ import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 
+window.history.scrollRestoration = 'manual';
+
 // Google Maps Platform Demo Key Quota Defense (Tier 1)
 (window as unknown as { gm_authFailure?: () => void }).gm_authFailure = () => {
   window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));

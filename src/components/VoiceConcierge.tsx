@@ -82,7 +82,9 @@ export default function VoiceConcierge() {
   }, [status]);
 
   useEffect(() => {
-    transcriptEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (transcripts.length > 0) {
+      transcriptEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   }, [transcripts]);
 
   const stopPlaybackQueue = useCallback(() => {

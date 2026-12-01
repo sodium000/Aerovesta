@@ -3,12 +3,13 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "packageManager": "bun@1.4.5",
   "scripts": {
-    "dev": "tsx server.ts",
-    "start": "node server.ts",
+    "dev": "bun server.ts",
+    "start": "bun server.ts",
     "build": "vite build",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
+    "clean": "bun -e \"import {rmSync} from 'node:fs'; rmSync('dist',{recursive:true,force:true}); rmSync('server.js',{force:true})\"",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

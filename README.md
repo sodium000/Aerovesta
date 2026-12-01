@@ -1,6 +1,6 @@
 # AeroVista Travels — *Fly Fast, Travel Smart*
 
-Full-stack travel agency web application for **AeroVista Travels** (Dhaka, Bangladesh), featuring a scroll-choreographed Three.js 3D globe & flight-corridor stage, real commercial aircraft showcase & twilight runway package placement, an interactive tour catalog departing Hazrat Shahjalal International Airport (`DAC`), a real-time bilingual **Voice Travel Desk** (`gemini-3.8-live` via Express WebSocket bridge), and a **Google Maps Platform** Dhaka office & travel-hub locator.
+Full-stack travel agency web application for **AeroVista Travels** (Dhaka, Bangladesh), featuring a scroll-choreographed Three.js 3D globe & flight-corridor stage, real commercial aircraft showcase & twilight runway package placement, an interactive tour catalog departing Hazrat Shahjalal International Airport (`DAC`), a real-time bilingual **Voice Travel Desk** (`gemini-3.8-live` via WebSocket bridge), and a **Google Maps Platform** Dhaka office & travel-hub locator.
 
 ---
 
@@ -45,7 +45,7 @@ Horizontal scrolling customer-review carousel (`TestimonialsCarousel.tsx`) highl
 ![Client Testimonials Carousel](docs/media/05-testimonials-carousel.png)
 
 ### 6. Real-Time Bilingual Voice Concierge (`VoiceConcierge.tsx`)
-Low-latency bidirectional voice consultation desk bridged over `/api/live` (`server.ts`) using 16 kHz microphone PCM capture, gapless 24 kHz scheduled `AudioBufferSourceNode` playback, interruption handling, an RMS microphone level bar, quick starter prompts, and live bilingual English/Bengali conversation transcripts.
+Low-latency bidirectional voice consultation desk bridged over `/api/live` (`api/live.ts` on Vercel) using 16 kHz microphone PCM capture, gapless 24 kHz scheduled `AudioBufferSourceNode` playback, interruption handling, an RMS microphone level bar, quick starter prompts, and live bilingual English/Bengali conversation transcripts.
 
 ![Real-Time Voice Concierge](docs/media/06-voice-concierge.png)
 
@@ -111,6 +111,8 @@ Footer email subscription bar (`FooterNewsletter.tsx`) for weekly Dhaka airfare 
 │   │   └── WhatsAppButton.tsx        # Floating WhatsApp lead conversion CTA
 │   ├── data/
 │   │   └── travelData.ts             # Agency info, services, packages, hubs, FAQs, reviews
+│   ├── server/
+│   │   └── liveVoiceBridge.ts        # Shared local and Vercel voice WebSocket handler
 │   ├── utils/
 │   │   └── planeCutout.ts            # Real Boeing 787 background-removal processor
 │   ├── App.tsx                       # Main application & section choreography
@@ -120,7 +122,11 @@ Footer email subscription bar (`FooterNewsletter.tsx`) for weekly Dhaka airfare 
 ├── index.html                        # HTML entry point & SEO metadata
 ├── metadata.json                     # App manifest & capabilities
 ├── package.json                      # Dependencies & scripts
-├── server.ts                         # Express + Vite middleware + /api/live WebSocket bridge
+├── api/
+│   ├── health.ts                     # Vercel health endpoint
+│   ├── live.ts                       # Vercel live voice WebSocket function
+│   └── maps-config.ts                # Vercel Maps key endpoint
+├── server.ts                         # Local Express + Vite development server
 ├── tsconfig.json                     # TypeScript configuration
 └── vite.config.ts                    # Vite build & static asset copy plugin
 ```
@@ -132,12 +138,12 @@ Footer email subscription bar (`FooterNewsletter.tsx`) for weekly Dhaka airfare 
 ### 1. Install Dependencies
 
 ```bash
-npm install
+bun install
 ```
 
 ### 2. Configure Environment Variables
 
-Copy `.env.example` and configure your keys (server secrets are never exposed to the browser):
+Copy `.env.example` and set your local development keys:
 
 ```bash
 cp .env.example .env
@@ -145,22 +151,31 @@ cp .env.example .env
 
 | Variable | Where Used | Description |
 | :--- | :--- | :--- |
-| `GEMINI_API_KEY` | `server.ts` (server-only) | Required for the `/api/live` Voice Travel Desk (`gemini-3.8-live`) |
-| `VITE_GOOGLE_MAPS_API_KEY` | Browser (`DhakaOfficeMap.tsx`) | Required for Maps JS API, Places API (New), and Routes API |
-| `APP_URL` | Server / Runtime | Public application URL |
+| `GEMINI_API_KEY` | Server only | Required for the `/api/live` Voice Travel Desk (`gemini-3.8-live`) |
+| `VITE_GOOGLE_MAPS_API_KEY` | Browser (`DhakaOfficeMap.tsx`) | Optional. Without it, the page shows the office details instead of the interactive map. If added later, restrict it by website referrer. |
 
 ### 3. Start Development Server
 
 Runs Express + Vite middleware + WebSocket Live Voice bridge on port `3000`:
 
 ```bash
-npm run dev
+bun run dev
 ```
 
 ### 4. Typecheck, Build & Production Start
 
-```bash
-npm run lint
-npm run build
-NODE_ENV=production npm start
+```powershell
+bun run lint
+bun run build
+$env:NODE_ENV = "production"
+bun run start
 ```
+
+### 5. Deploy to Vercel
+
+1. Push the project to a GitHub repository and import it at [vercel.com/new](https://vercel.com/new).
+2. Keep the project root as the **Root Directory**. Vercel uses the Vite preset and the build settings in `vercel.json`.
+3. In **Project Settings → Environment Variables**, add `GEMINI_API_KEY` for the environments you will deploy (Production and Preview as needed) if you want the live voice feature. `VITE_GOOGLE_MAPS_API_KEY` is optional; without it, the site still deploys and shows the office details instead of the interactive map.
+4. Deploy. The `/api/live` WebSocket and `/api/maps-config` and `/api/health` functions are included; `vercel.json` enables Fluid compute for WebSocket support. The Gemini voice feature requires a valid `GEMINI_API_KEY`.
+
+You can also deploy from the terminal with `vercel` for a Preview deployment and `vercel --prod` for Production after linking the project.
